@@ -1,24 +1,62 @@
-# 🤝 Aman Vishwakarma’s Best-Friend Match Quiz
+# Best Friend Match Quiz
 
-A modern, interactive, and responsive web-based compatibility quiz designed to test how well your friends know you! It features 21 carefully curated lifestyle and preference questions to calculate the ultimate friendship bond percentage. 🎯
+A fun, interactive quiz web application to find out how well you match as best friends with Aman Vishwakarma. Built as a single-page application with a premium glassmorphism UI.
 
-## ✨ Features
-* **21 Dynamic Questions:** Covers fun and relatable topics like weekend plans, chai vs coffee preference, music choices, and late-night rescue meals.
-* **Interactive UI with Smooth Transitions:** Clean modern dark-theme interface built with glassmorphism and animated progress bars.
-* **Smart Quiz Flow:** Includes built-in functionality to navigate backward (`Back` button) or skip a question with a confirmation modal prompt.
-* **Live Timer & Analytics:** Tracks the time taken to complete the quiz and shows a visual step-by-step progress bar.
-* **Detailed Score & Review Screen:** 
-  * Generates custom badges based on performance (`Perfect Sync`, `Strong Match`, `Good Vibes`).
-  * Features an advanced **Review System** showing what the user answered vs what the owner (Aman) preferred, color-coded for clarity.
-* **Web Audio API Integration:** Uses lightweight, zero-dependency, programmatically generated audio tones (base64 synthesized strings) for actions like selecting options, skipping, and results.
-* **Native Web Sharing:** Features a sharing system using `navigator.share` (or fallback automatic clipboard copy) so friends can instantly share their results.
+## Live Demo
 
-## 🚀 Tech Stack
-* **HTML5** - Structured semantic layouts and modal dialogs
-* **CSS3** - Variables (`:root`), grid layouts, custom scrollbars, and keyframe animations (`@keyframes pulse`, `ripple`, etc.)
-* **JavaScript (Vanilla)** - Quiz state handling, timer algorithms, scoring logic, and native sharing utility API
+[Play the Quiz](https://beginneraman.github.io/best-friend-match-quiz/)
 
-## 🛠️ How to Play
-1. Enter your name on the welcome screen to unlock the quiz.
-2. Answer all 21 questions based on what you think Aman would choose.
-3. Check your final score, review your correct/incorrect choices, and share it with others!
+## Features
+
+- 21 carefully crafted daily-life friendship questions
+- Beautiful glassmorphism UI with animated gradient background
+- Smooth question transitions with slide animations
+- Real-time progress tracking with timer
+- Confetti celebration on result screen
+- Detailed answer review with color-coded results
+- Share results with friends
+- Fully responsive design for mobile and desktop
+- Lucide Icons for clean, modern iconography
+- Sound effects for interactive feedback
+
+## Tech Stack
+
+- HTML5
+- CSS3 (Glassmorphism, CSS Animations, CSS Grid)
+- Vanilla JavaScript
+- Google Fonts (Outfit)
+- Lucide Icons
+
+## How It Works
+
+1. Enter your name to start the quiz
+2. Answer 21 questions about daily-life friendship scenarios
+3. Your answers are compared with Aman's pre-set answers
+4. Get your Best Friend Match percentage
+5. Review which answers matched and which did not
+
+## Customization
+
+To personalize this quiz for yourself:
+
+1. Update the `ownerKey` array in the JavaScript section with your own answer indices (0-3 for options A-D)
+2. Modify the questions in the `questions` array to add your own
+3. Update the name references throughout the HTML
+
+## Deployment
+
+This is a single-file application with no build step required. Simply host the `index.html` file on any static hosting provider.
+
+For GitHub Pages:
+1. Push the repository to GitHub
+2. Go to Settings > Pages
+3. Select the main branch as the source
+4. Your quiz will be live at `https://<username>.github.io/best-friend-match-quiz/`
+
+## License
+
+This project is open source and available for personal use.
+
+## Author
+
+Aman Vishwakarma

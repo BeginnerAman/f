@@ -1,967 +1,1328 @@
+<!-- Best Friend Match Quiz - by Aman Vishwakarma -->
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Aman Vishwakarma’s Best-Friend Match Quiz</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>
-  :root {
-    --bg-start:#3b82f6;
-    --bg-end:#2563eb;
-    --card-bg:#1e293b;
-    --text-light:#f8fafc;
-    --text-muted:#94a3b8;
-    --accent:#38bdf8;
-    --accent-dark:#0ea5e9;
-    --border:#334155;
-    --correct:#10b981;
-    --incorrect:#ef4444;
-    --skipped:#f59e0b;
-    --transition: all 0.3s ease;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    margin:0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(120deg, var(--bg-start), var(--bg-end));
-    color: var(--text-light);
-    min-height: 100vh;
-    display: flex;
-    justify-content:center;
-    align-items:flex-start;
-    padding:20px 12px;
-    line-height: 1.6;
-  }
-  .container {
-    max-width:700px;
-    width:100%;
-    background: var(--card-bg);
-    border-radius: 18px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
-    padding: 28px 32px;
-    margin-top: 24px;
-    user-select: none;
-    position: relative;
-    overflow: hidden;
-  }
-  .decoration {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 120px;
-    height: 120px;
-    background: linear-gradient(45deg, var(--accent), transparent);
-    border-radius: 0 18px 0 100px;
-    opacity: 0.7;
-    z-index: 0;
-  }
-  .content {
-    position: relative;
-    z-index: 1;
-  }
-  h1,h2 {
-    margin: 0 0 16px 0;
-    text-align: center;
-    font-weight: 700;
-    letter-spacing: 1px;
-  }
-  h1 { 
-    font-size: 28px; 
-    background: linear-gradient(45deg, #4ade80, #22d3ee);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-    padding: 10px;
-  }
-  h2 { 
-    font-size: 22px; 
-    margin-bottom: 24px; 
-    color: var(--accent);
-    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  }
-  .welcome {
-    font-weight: 600;
-    font-size: 18px;
-    text-align: center;
-    margin-bottom: 28px;
-    color: var(--text-muted);
-    line-height: 1.5;
-    padding: 0 10px;
-  }
-  label {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--text-light);
-  }
-  input[type=text] {
-    width: 100%;
-    padding: 14px 18px;
-    font-size: 16px;
-    border-radius: 12px;
-    border: 2px solid var(--border);
-    background: #273549;
-    color: var(--text-light);
-    outline: none;
-    box-sizing: border-box;
-    transition: var(--transition);
-    margin-bottom: 10px;
-  }
-  input[type=text]:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 12px var(--accent);
-    transform: translateY(-2px);
-  }
-  button {
-    width: 100%;
-    background: var(--accent);
-    border: none;
-    padding: 16px 0;
-    border-radius: 14px;
-    font-weight: 700;
-    font-size: 18px;
-    color: var(--card-bg);
-    cursor: pointer;
-    transition: var(--transition);
-    user-select: none;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-  }
-  button::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 5px;
-    height: 5px;
-    background: rgba(255, 255, 255, 0.5);
-    opacity: 0;
-    border-radius: 100%;
-    transform: scale(1, 1) translate(-50%);
-    transform-origin: 50% 50%;
-  }
-  button:hover:not(:disabled) {
-    background: var(--accent-dark);
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(0,0,0,0.2);
-  }
-  button:active:not(:disabled)::after {
-    animation: ripple 1s ease-out;
-  }
-  button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none !important;
-  }
-  @keyframes ripple {
-    0% {
-      transform: scale(0, 0);
-      opacity: 0.5;
-    }
-    20% {
-      transform: scale(25, 25);
-      opacity: 0.3;
-    }
-    100% {
-      opacity: 0;
-      transform: scale(40, 40);
-    }
-  }
-  .progress-container {
-    margin: 24px 0 28px;
-  }
-  .progress-text {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 8px;
-    font-size: 14px;
-    color: var(--text-muted);
-  }
-  .progress-bar {
-    height: 16px;
-    background: var(--border);
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
-  }
-  .bar-fill {
-    height: 100%;
-    width: 0;
-    background: linear-gradient(90deg, #34d399, #06b6d4);
-    transition: width 0.5s ease;
-    border-radius: 18px;
-    position: relative;
-    overflow: hidden;
-  }
-  .bar-fill::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    right: 0;
-    background-image: linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.2) 25%,
-      transparent 25%,
-      transparent 50%,
-      rgba(255, 255, 255, 0.2) 50%,
-      rgba(255, 255, 255, 0.2) 75%,
-      transparent 75%,
-      transparent
-    );
-    z-index: 1;
-    background-size: 20px 20px;
-    animation: move 1s linear infinite;
-    border-radius: 18px;
-  }
-  @keyframes move {
-    0% {
-      background-position: 0 0;
-    }
-    100% {
-      background-position: 20px 0;
-    }
-  }
-  .question {
-    margin-bottom: 20px;
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 1.4;
-    letter-spacing: 0.5px;
-    user-select: text;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--border);
-    text-align: center;
-  }
-  .options {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-  .option {
-    background: #334155;
-    padding: 16px 12px;
-    border-radius: 14px;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--text-light);
-    text-align: center;
-    cursor: pointer;
-    user-select: none;
-    transition: var(--transition);
-    border: 2px solid transparent;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 90px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-  }
-  .option:hover {
-    background: #475569;
-    border-color: var(--accent);
-    transform: translateY(-3px);
-    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
-  }
-  .option.selected {
-    background: var(--accent);
-    border-color: var(--correct);
-    color: var(--card-bg);
-    transform: scale(1.03);
-    box-shadow: 0 0 20px var(--correct);
-  }
-  .option-letter {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    background: rgba(0,0,0,0.2);
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: bold;
-  }
-  .actions {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-  .actions button {
-    margin-top: 0;
-    flex-grow: 1;
-    max-width: calc(50% - 6px);
-  }
-  .skip-btn {
-    background: transparent;
-    border: 2px solid var(--accent);
-    color: var(--accent);
-    font-weight: 700;
-    padding: 14px 0;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: var(--transition);
-  }
-  .skip-btn:hover {
-    background-color: var(--accent);
-    color: var(--card-bg);
-    transform: translateY(-2px);
-  }
-  .result-screen {
-    text-align: center;
-    user-select: text;
-    animation: fadeInSlide 0.8s ease forwards;
-  }
-  @keyframes fadeInSlide {
-    0% {opacity: 0; transform: translateY(15px);}
-    100% {opacity: 1; transform: translateY(0);}
-  }
-  .result-percent {
-    font-weight: 900;
-    font-size: 90px;
-    margin: 8px 0 16px;
-    background: linear-gradient(45deg, #4ade80, #22d3ee);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: pulse 2.5s infinite;
-    letter-spacing: 1.5px;
-    position: relative;
-    display: inline-block;
-  }
-  .result-percent::after {
-    content: '';
-    position: absolute;
-    bottom: -10px;
-    left: 10%;
-    width: 80%;
-    height: 8px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    border-radius: 4px;
-  }
-  @keyframes pulse {
-    0%, 100% {text-shadow: 0 0 20px #22d3eea0, 0 0 30px #4ade8080;}
-    50% {text-shadow: 0 0 40px #22d3ee, 0 0 50px #4ade80;}
-  }
-  .badges {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
-  .badge {
-    background: linear-gradient(90deg, #2563eb, #22b6f0);
-    padding: 10px 22px;
-    border-radius: 100px;
-    font-weight: 800;
-    font-size: 18px;
-    user-select: none;
-    box-shadow: 0 0 16px #22b6f0aa;
-    text-shadow: 0 0 5px #094A8F;
-    color: white;
-    letter-spacing: 0.7px;
-    transition: var(--transition);
-  }
-  .badge:hover {
-    background: linear-gradient(90deg, #34d399, #10b981);
-    box-shadow: 0 0 22px #10b981cc;
-    transform: translateY(-3px);
-  }
-  .review-list {
-    margin-top: 20px;
-    max-height: 280px;
-    overflow-y: auto;
-    border-top: 1px solid var(--border);
-    padding-top: 12px;
-    text-align: left;
-    user-select: text;
-    font-size: 15px;
-    line-height: 1.5;
-  }
-  .review-item {
-    margin-bottom: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
-  }
-  .review-q {
-    font-weight: 700;
-    margin: 0 0 6px 0;
-    color: var(--text-light);
-  }
-  .review-ans {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    font-size: 14px;
-    align-items: center;
-  }
-  .review-val {
-    font-weight: 600;
-    padding: 6px 14px;
-    border-radius: 9999px;
-    background: var(--accent);
-    color: var(--card-bg);
-    user-select: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .review-val.correct {
-    background: var(--correct);
-  }
-  .review-val.incorrect {
-    background: var(--incorrect);
-  }
-  .review-val.skipped {
-    background: var(--skipped);
-  }
-  .review-mark {
-    font-size: 18px;
-    user-select: none;
-    flex-grow: 0;
-  }
-  .result-actions {
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-top: 24px;
-  }
-  .result-actions button {
-    margin-top: 0;
-    flex: 1;
-    min-width: 140px;
-    max-width: 200px;
-  }
-  .review-actions {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
-  }
-  .floating-info {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    background: rgba(0,0,0,0.3);
-    color: var(--text-light);
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    z-index: 2;
-  }
-  .floating-info span {
-    font-weight: bold;
-    color: var(--accent);
-  }
-  .review-list::-webkit-scrollbar {
-    width: 8px;
-  }
-  .review-list::-webkit-scrollbar-thumb {
-    background: var(--accent);
-    border-radius: 9999px;
-  }
-  .confirmation-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.7);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    opacity: 0;
-    visibility: hidden;
-    transition: var(--transition);
-  }
-  .confirmation-modal.active {
-    opacity: 1;
-    visibility: visible;
-  }
-  .modal-content {
-    background: var(--card-bg);
-    padding: 24px;
-    border-radius: 16px;
-    max-width: 400px;
-    width: 90%;
-    text-align: center;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-    transform: translateY(-20px);
-    transition: var(--transition);
-  }
-  .confirmation-modal.active .modal-content {
-    transform: translateY(0);
-  }
-  .modal-actions {
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    margin-top: 20px;
-  }
-  .modal-actions button {
-    flex: 1;
-    padding: 12px;
-  }
-  .score-display {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 16px;
-    margin: 20px 0;
-    text-align: center;
-  }
-  .score-text {
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 8px;
-  }
-  .score-value {
-    font-size: 24px;
-    font-weight: 800;
-    color: var(--accent);
-  }
-  @media (max-width: 600px) {
-    .container {
-      padding: 20px 20px 30px;
-    }
-    h1 {
-      font-size: 24px;
-    }
-    h2 {
-      font-size: 20px;
-    }
-    .options {
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    .option {
-      min-height: 70px;
-      padding: 12px 12px 12px 40px;
-      text-align: left;
-    }
-    .result-percent {
-      font-size: 70px;
-    }
-    .actions {
-      flex-direction: column;
-    }
-    .actions button {
-      max-width: 100%;
-    }
-    .result-actions {
-      flex-direction: column;
-      align-items: center;
-    }
-    .result-actions button {
-      max-width: 100%;
-    }
-    .badges {
-      flex-direction: column;
-      align-items: center;
-    }
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pata karo Aman Vishwakarma ke saath kitni dosti match karti hai!">
+    <meta property="og:title" content="Best Friend Match Quiz">
+    <meta property="og:description" content="Pata karo Aman Vishwakarma ke saath kitni dosti match karti hai!">
+    <title>Best Friend Match Quiz</title>
+    
+    <!-- Google Font: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    
+    <style>
+        /* CSS Variables */
+        :root {
+            --bg-color-1: #0f0a1e;
+            --bg-color-2: #1a1145;
+            --bg-color-3: #0d1b3e;
+            
+            --primary-accent: #a78bfa;
+            --secondary-accent: #38bdf8;
+            --success: #34d399;
+            --error: #f87171;
+            --warning: #fbbf24;
+            
+            --text-primary: #f1f5f9;
+            --text-muted: #94a3b8;
+            
+            --card-bg: rgba(255, 255, 255, 0.06);
+            --card-border: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(-45deg, var(--bg-color-1), var(--bg-color-2), var(--bg-color-3), var(--bg-color-2));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Particles */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-accent) 0%, transparent 70%);
+            opacity: 0.15;
+            animation: float 20s infinite ease-in-out alternate;
+        }
+
+        .particle:nth-child(1) { width: 300px; height: 300px; left: -50px; top: -50px; animation-delay: 0s; }
+        .particle:nth-child(2) { width: 400px; height: 400px; right: -100px; top: 20%; background: radial-gradient(circle, var(--secondary-accent) 0%, transparent 70%); animation-delay: -5s; }
+        .particle:nth-child(3) { width: 250px; height: 250px; left: 20%; bottom: -50px; animation-delay: -10s; }
+        .particle:nth-child(4) { width: 350px; height: 350px; right: 20%; bottom: -100px; background: radial-gradient(circle, var(--success) 0%, transparent 70%); animation-delay: -15s; }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary-accent), var(--secondary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        p {
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Container */
+        .app-container {
+            width: 100%;
+            max-width: 700px;
+            min-height: 500px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 40px;
+            z-index: 10;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        /* Components */
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            border: none;
+            box-shadow: 0 4px 15px rgba(167, 139, 250, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #b39cfb, #5bc6f9);
+            box-shadow: 0 6px 20px rgba(167, 139, 250, 0.5);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--text-muted);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--text-primary);
+        }
+
+        /* Welcome Screen */
+        #welcome-screen {
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .input-group {
+            position: relative;
+            margin: 32px 0;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 16px;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.2);
+        }
+
+        .input-group label {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .input-group input:focus ~ label,
+        .input-group input:valid ~ label {
+            top: -10px;
+            left: 12px;
+            font-size: 12px;
+            background: var(--bg-color-2);
+            padding: 0 4px;
+            color: var(--primary-accent);
+            border-radius: 4px;
+        }
+
+        /* Quiz Screen */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .progress-container {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-accent), var(--secondary-accent));
+            width: 0%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.2) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.2) 50%,
+                rgba(255, 255, 255, 0.2) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 16px 16px;
+            animation: stripeMove 1s linear infinite;
+        }
+
+        .badge {
+            background: rgba(167, 139, 250, 0.2);
+            color: var(--primary-accent);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--warning);
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .option-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .option-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .option-card.selected {
+            background: rgba(167, 139, 250, 0.1);
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.15);
+            transform: scale(1.02);
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .option-card.selected .option-letter {
+            background: var(--primary-accent);
+            color: white;
+        }
+
+        .option-text {
+            font-size: 16px;
+            line-height: 1.4;
+            margin-top: 4px;
+        }
+
+        .quiz-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: auto;
+        }
+
+        /* Result Screen */
+        #result-screen {
+            text-align: center;
+            align-items: center;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary-accent) 0%, var(--secondary-accent) 0%, rgba(255,255,255,0.05) 0%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 32px auto;
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: "";
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: var(--bg-color-2);
+            border-radius: 50%;
+        }
+
+        .score-value {
+            position: relative;
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(to right, var(--primary-accent), var(--secondary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .result-badge {
+            display: inline-block;
+            padding: 8px 24px;
+            border-radius: 24px;
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-badge::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent);
+            transform: skewX(-20deg);
+            animation: shimmer 3s infinite;
+        }
+
+        .score-details {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 24px 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-direction: column;
+        }
+
+        .detail-value {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .detail-label {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Review Screen */
+        #review-screen {
+            overflow-y: auto;
+            max-height: 80vh;
+            padding-right: 8px;
+        }
+        
+        #review-screen::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        #review-screen::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            position: sticky;
+            top: 0;
+            background: var(--bg-color-2);
+            padding: 16px;
+            border-radius: 12px;
+            z-index: 5;
+        }
+
+        .review-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-left: 4px solid transparent;
+        }
+
+        .review-item.correct { border-left-color: var(--success); }
+        .review-item.incorrect { border-left-color: var(--error); }
+        .review-item.skipped { border-left-color: var(--warning); }
+
+        .review-q {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        
+        .review-q-num {
+            background: rgba(255, 255, 255, 0.1);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .review-ans {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-left: 40px;
+        }
+
+        .ans-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .ans-label {
+            color: var(--text-muted);
+            width: 120px;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: var(--bg-color-2);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 32px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--warning);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 24px;
+        }
+
+        /* Animations */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.05); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-slide-anim {
+            animation: fadeSlideIn 0.4s ease-out forwards;
+        }
+
+        @keyframes stripeMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 32px 0; }
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+
+        /* Utility */
+        .hidden { display: none !important; }
+        .text-success { color: var(--success); }
+        .text-error { color: var(--error); }
+        .text-warning { color: var(--warning); }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 24px;
+                border-radius: 0;
+                min-height: 100vh;
+                border: none;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 { font-size: 26px; }
+            h2 { font-size: 20px; }
+            
+            .quiz-actions {
+                flex-direction: column-reverse;
+                gap: 12px;
+            }
+            
+            .quiz-actions button {
+                width: 100%;
+            }
+            
+            .result-actions {
+                flex-direction: column;
+            }
+            
+            .result-actions button {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 <body>
-  <div class="container" id="app">
-    <div class="decoration"></div>
-    <div class="content">
-      <h1>Aman Vishwakarma’s Best-Friend Match Quiz</h1>
-      <p class="welcome" id="welcomeTxt">Apna naam daalein shuru karne ke liye:</p>
-      <label for="userNameInput" id="nameLabel" style="display:block">Aapka Naam:</label>
-      <input type="text" id="userNameInput" autocomplete="off" placeholder="Apna naam yahaan likhein" />
-      <button id="startBtn" disabled><i class="fas fa-play"></i> Quiz Start Karein</button>
 
-      <div class="progress-container" style="display:none">
-        <div class="progress-text">
-          <span id="progressText">Progress: 0/21</span>
-          <span id="timer">00:00</span>
-        </div>
-        <div class="progress-bar">
-          <div class="bar-fill" id="progressBar"></div>
-        </div>
-      </div>
-
-      <div id="quizScreen" style="display:none"></div>
-    </div>
-  </div>
-
-  <div class="confirmation-modal" id="skipModal">
-    <div class="modal-content">
-      <h3>Skip Question?</h3>
-      <p>Kya aap sach me is sawaal ko skip karna chahte hain?</p>
-      <div class="modal-actions">
-        <button class="skip-btn" id="confirmSkip"><i class="fas fa-forward"></i> Skip</button>
-        <button id="cancelSkip"><i class="fas fa-times"></i> Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="confirmation-modal" id="restartModal">
-    <div class="modal-content">
-      <h3>Restart Quiz?</h3>
-      <p>Kya aap sach me quiz restart karna chahte hain? Aapke answers delete ho jaayenge.</p>
-      <div class="modal-actions">
-        <button id="confirmRestart"><i class="fas fa-redo"></i> Restart</button>
-        <button class="skip-btn" id="cancelRestart"><i class="fas fa-times"></i> Cancel</button>
-      </div>
-    </div>
-  </div>
-
-<script>
-// Enhanced sounds
-const sounds = {
-  select: "data:audio/wav;base64,UklGRuQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YYQAAABcAgADAwQDAAMDAwMDBAQEBAQEBAQEBAMEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBB/8ZFREGVlRXVlZWVlZWVlZWVlZWVlZWVlZWTv///w==",
-  next: "data:audio/wav;base64,UklGRngAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAAAAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-  back: "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0AAAA//8=",
-  skip: "data:audio/wav;base64,UklGRjwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YAABAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
-  result: "data:audio/wav;base64,UklGRlIAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0AUAAAACwAABgAADQAADUAAD8AADwAADwAAD8AAD4AAA4AAA4AAA4AAA8AAA8AAA0AAA0AAA0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
-};
-
-function playSound(name){
-  if(!window.Audio) return;
-  setTimeout(() => {
-    try {
-      const audio = new Audio(sounds[name]);
-      audio.volume = 0.3;
-      audio.play().catch(() => {});
-    } catch (err) {}
-  }, 40);
-}
-
-const questions = [
-  { q:"Weekend free ho to?", o:["Movie-night at home","Night walk + chai","Gaming + VC","Long sleep + brunch"] },
-  { q:"Daily chai vs coffee?", o:["Sirf chai","Sirf coffee","Dono mood pe","None"] },
-  { q:"Night owl ya early bird?", o:["Early","Night","Both flexible","Only deadlines"] },
-  { q:"Birthday celebrate style?", o:["Close home hangout","Street-food crawl","Mini trip","Solo day"] },
-  { q:"Travel vibe?", o:["Mountains","Beaches","Heritage cities","Staycation"] },
-  { q:"Music choice?", o:["Lo-fi","Bollywood","Punjabi/Hip-hop","Instrumental"] },
-  { q:"Messaging style?", o:["Long voice notes","Short texts","Memes/GIFs","Rare replies"] },
-  { q:"Plan banane ka tareeqa?", o:["Detailed plan","Rough outline","Spontaneous","Friend decides"] },
-  { q:"Food mood?", o:["Desi thali","Biryani","Momos/Maggi","Pizza/Burger"] },
-  { q:"Study/coding partner?", o:["Library silence","Cafe ambient","Home desk","Discord pomodoro"] },
-  { q:"Fitness habit?", o:["Morning run","Evening walk","Home workout","Rest is best"] },
-  { q:"Movies vs series?", o:["Only movies","Only series","Mix, depends","YouTube shorts"] },
-  { q:"Social energy?", o:["Extrovert","Introvert","Ambivert","Depends on crowd"] },
-  { q:"Phone priority?", o:["Camera","Battery","Display","Overall balance"] },
-  { q:"Budget treat?", o:["Kulhad chai","Samosa/jalebi","Momo roll","Cold coffee"] },
-  { q:"Late-night rescue?", o:["Maggie","Parle-G + chai","Leftover pulao","Fruit + milk"] },
-  { q:"Group plan conflict?", o:["Majority wins","Toss/Random","Rotate turns","Skip plan"] },
-  { q:"Celebration snap?", o:["Candid photos","Reels edit","Group selfie","No camera pls"] },
-  { q:"Learning style?", o:["Video courses","Docs/Blogs","Hands-on projects","Notes + spaced rep"] },
-  { q:"Weekend challenge?", o:["10k steps","No phone 3 hr","Build mini app","Clean + reset"] },
-  { q:"Friendship check-in?", o:["Daily small ping","Alternate days","Weekly long call","Only when needed"] },
-];
-const ownerKey = [0,0,1,3,1,3,1,0,1,2,1,0,3,3,2,1,0,2,0,3,0];
-
-let idx = 0;
-const answers = Array(questions.length).fill(null);
-let userName = '';
-let startTime = null;
-let timerInterval = null;
-
-const welcomeTxt = document.getElementById('welcomeTxt');
-const nameLabel = document.getElementById('nameLabel');
-const userNameInput = document.getElementById('userNameInput');
-const startBtn = document.getElementById('startBtn');
-const progressContainer = document.querySelector('.progress-container');
-const progressText = document.getElementById('progressText');
-const timerElement = document.getElementById('timer');
-const barFill = document.getElementById('progressBar');
-const quizScreen = document.getElementById('quizScreen');
-const skipModal = document.getElementById('skipModal');
-const confirmSkip = document.getElementById('confirmSkip');
-const cancelSkip = document.getElementById('cancelSkip');
-const restartModal = document.getElementById('restartModal');
-const confirmRestart = document.getElementById('confirmRestart');
-const cancelRestart = document.getElementById('cancelRestart');
-
-userNameInput.addEventListener('input', () => {
-  startBtn.disabled = !userNameInput.value.trim();
-});
-
-startBtn.addEventListener('click', () => {
-  userName = userNameInput.value.trim();
-  if(!userName) return;
-
-  welcomeTxt.style.display = 'none';
-  nameLabel.style.display = 'none';
-  userNameInput.style.display = 'none';
-  startBtn.style.display = 'none';
-
-  progressContainer.style.display = 'block';
-  quizScreen.style.display = 'block';
-  
-  // Start timer
-  startTime = new Date();
-  updateTimer();
-  timerInterval = setInterval(updateTimer, 1000);
-
-  render();
-});
-
-function updateTimer() {
-  if (!startTime) return;
-  
-  const now = new Date();
-  const diff = Math.floor((now - startTime) / 1000);
-  const minutes = Math.floor(diff / 60);
-  const seconds = diff % 60;
-  
-  timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-}
-
-function render(){
-  // Update progress text
-  const answeredCount = answers.filter(a => a !== null).length;
-  progressText.textContent = `Progress: ${answeredCount}/${questions.length}`;
-  const progressPercent = (answeredCount / questions.length) * 100;
-  barFill.style.width = progressPercent + '%';
-
-  if(idx >= questions.length){
-    playSound('result');
-    clearInterval(timerInterval);
-    showResult();
-    return;
-  }
-
-  const q = questions[idx];
-  quizScreen.innerHTML = `
-    <div class="question">Q${idx+1}. ${q.q}</div>
-    <div class="options">
-      ${q.o.map((opt,i)=>`
-        <div class="option ${answers[idx]===i?'selected':''}" data-idx="${i}">
-          <span class="option-letter">${String.fromCharCode(65+i)}</span>
-          ${opt}
-        </div>
-      `).join('')}
-    </div>
-    <div class="actions">
-      <button id="prevBtn" ${idx===0?'disabled':''}><i class="fas fa-arrow-left"></i> Back</button>
-      <button id="skipBtn" class="skip-btn"><i class="fas fa-forward"></i> Skip</button>
-      <button id="nextBtn" disabled>Next <i class="fas fa-arrow-right"></i></button>
-    </div>
-  `;
-
-  const optEls = quizScreen.querySelectorAll('.option');
-  const nextBtn = document.getElementById('nextBtn');
-  const prevBtn = document.getElementById('prevBtn');
-  const skipBtn = document.getElementById('skipBtn');
-
-  optEls.forEach(e => e.addEventListener('click', () => {
-    const i = +e.getAttribute('data-idx');
-    if(answers[idx] !== i) playSound('select');
-    answers[idx] = i;
-    optEls.forEach(el => el.classList.remove('selected'));
-    e.classList.add('selected');
-    nextBtn.disabled = false;
-  }));
-
-  prevBtn.addEventListener('click', () => {
-    if(idx > 0){
-      idx--;
-      playSound('back');
-      render();
-    }
-  });
-
-  skipBtn.addEventListener('click', () => {
-    skipModal.classList.add('active');
-  });
-
-  confirmSkip.addEventListener('click', () => {
-    playSound('skip');
-    answers[idx] = null;
-    idx++;
-    skipModal.classList.remove('active');
-    render();
-  });
-
-  cancelSkip.addEventListener('click', () => {
-    skipModal.classList.remove('active');
-  });
-
-  nextBtn.addEventListener('click', () => {
-    if(answers[idx] === null) return;
-    idx++;
-    playSound('next');
-    render();
-  });
-
-  if(answers[idx]!==null){
-    const preSel = quizScreen.querySelector(`.option[data-idx="${answers[idx]}"]`);
-    if(preSel){
-      preSel.classList.add('selected');
-      nextBtn.disabled = false;
-    }
-  }
-}
-
-function showResult(){
-  const {percent, matches, answeredCount} = computeResult();
-  let badge = "Unique Mix";
-  if(percent >= 80 && answeredCount > 0) badge = "Perfect Sync";
-  else if(percent >= 60 && answeredCount > 0) badge = "Strong Match";
-  else if(percent >= 40 && answeredCount > 0) badge = "Good Vibes";
-
-  quizScreen.innerHTML = `
-    <div class="result-screen" aria-live="polite" aria-atomic="true">
-      <h2>Namaste ${userName}!</h2>
-      <p>Aman Vishwakarma ke saath aapka Best-Friend Match Score hai:</p>
-      <div class="result-percent" role="heading" aria-level="1">${percent}%</div>
-      
-      <div class="score-display">
-        <div class="score-text">Aapke ${answeredCount} sawaalon mein se</div>
-        <div class="score-value">${matches} sawaal theek the!</div>
-      </div>
-      
-      <div class="badges" role="list">
-        <div class="badge" role="listitem" tabindex="0">${badge}</div>
-      </div>
-      
-      <div class="result-actions">
-        <button onclick="shareResult(${percent},${matches},${answeredCount})"><i class="fas fa-share"></i> Share Result</button>
-        <button onclick="showReview()"><i class="fas fa-list"></i> Review Answers</button>
-        <button onclick="showRestartConfirm()"><i class="fas fa-redo"></i> Restart Quiz</button>
-      </div>
-    </div>
-  `;
-  progressContainer.style.display = 'none';
-}
-
-function showReview(){
-  const {percent, matches, answeredCount} = computeResult();
-  let html = `
-    <h2>${userName} ka Quiz Review</h2>
-    
-    <div class="score-display">
-      <div class="score-text">Aapka Score:</div>
-      <div class="score-value">${percent}% (${matches}/${answeredCount})</div>
-      <div class="score-text">Total Time: ${timerElement.textContent}</div>
+    <!-- Background Particles -->
+    <div class="particles-container">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
     </div>
     
-    <div class="review-list">
-  `;
-  for(let i=0;i<questions.length;i++){
-    const sel = answers[i];
-    const ok = ownerKey[i];
-    let mark, status, statusClass;
-    
-    if (sel === null) {
-      mark = "—";
-      status = "Skipped";
-      statusClass = "skipped";
-    } else if (sel === ok) {
-      mark = "✓";
-      status = "Correct";
-      statusClass = "correct";
-    } else {
-      mark = "✗";
-      status = "Incorrect";
-      statusClass = "incorrect";
-    }
-    
-    const selTxt = sel === null ? "Skipped" : `${String.fromCharCode(65+sel)}. ${questions[i].o[sel]}`;
-    const okTxt = `${String.fromCharCode(65+ok)}. ${questions[i].o[ok]}`;
-    html += `
-      <div class="review-item">
-        <div class="review-q">Q${i+1}. ${questions[i].q}</div>
-        <div class="review-ans">
-          <span class="review-val ${statusClass}"><span class="review-mark">${mark}</span> ${status}: ${selTxt}</span>
-          <span class="review-val">Aman: ${okTxt}</span>
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-container">
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="screen active">
+            <div style="margin-bottom: 24px;">
+                <i data-lucide="sparkles" style="width: 48px; height: 48px; color: var(--primary-accent);"></i>
+            </div>
+            <h1>Best Friend Match Quiz</h1>
+            <p>Pata karo Aman Vishwakarma ke saath kitni dosti match karti hai!</p>
+            
+            <div class="input-group">
+                <input type="text" id="player-name" required autocomplete="off">
+                <label for="player-name">Tumhara Naam Kya Hai?</label>
+            </div>
+            
+            <button id="start-btn" class="btn btn-primary">
+                <i data-lucide="play"></i> Start Quiz
+            </button>
         </div>
-      </div>
-    `;
-  }
-  html += '</div><div class="review-actions"><button onclick="renderResult()"><i class="fas fa-arrow-left"></i> Back to Result</button></div>';
-  quizScreen.innerHTML = html;
-  progressContainer.style.display = 'none';
-}
 
-function computeResult() {
-  let matches = 0;
-  let answeredCount = 0;
-  for(let i=0; i<questions.length; i++){
-    if(answers[i] !== null){
-      answeredCount++;
-      if(answers[i] === ownerKey[i]) matches++;
-    }
-  }
-  const percent = answeredCount === 0 ? 0 : Math.round((matches / answeredCount) * 100);
-  return {percent, matches, answeredCount};
-}
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <div class="quiz-header">
+                <div class="badge">
+                    <i data-lucide="hash" style="width: 16px; height: 16px;"></i>
+                    <span id="q-counter">1 / 21</span>
+                </div>
+                <div class="timer">
+                    <i data-lucide="clock" style="width: 18px; height: 18px;"></i>
+                    <span id="timer-display">00:00</span>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            
+            <div id="question-container">
+                <h2 id="question-text" class="question-text">Question goes here?</h2>
+                
+                <div id="options-container" class="options-grid">
+                    <!-- Options injected via JS -->
+                </div>
+            </div>
+            
+            <div class="quiz-actions">
+                <button id="back-btn" class="btn btn-outline hidden">
+                    <i data-lucide="arrow-left"></i> Back
+                </button>
+                <div style="display: flex; gap: 12px; width: 100%; justify-content: flex-end;">
+                    <button id="skip-btn" class="btn btn-outline">
+                        <i data-lucide="skip-forward"></i> Skip
+                    </button>
+                    <button id="next-btn" class="btn btn-primary" disabled>
+                        Next <i data-lucide="arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
 
-function renderResult(){
-  progressContainer.style.display = 'none';
-  showResult();
-}
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen">
+            <h2>Quiz Complete, <span id="res-player-name">Player</span>!</h2>
+            <p>Dekhte hain tumhara match kaisa raha...</p>
+            
+            <div class="score-circle">
+                <div class="score-value"><span id="score-percentage">0</span>%</div>
+            </div>
+            
+            <div id="result-badge" class="result-badge">Calculating...</div>
+            <p id="result-message" style="margin-bottom: 24px; font-size: 18px;">...</p>
+            
+            <div class="score-details">
+                <div class="detail-item">
+                    <div class="detail-value text-success" id="stat-correct">0</div>
+                    <div class="detail-label">Correct</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-value text-error" id="stat-wrong">0</div>
+                    <div class="detail-label">Wrong</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-value text-warning" id="stat-skipped">0</div>
+                    <div class="detail-label">Skipped</div>
+                </div>
+            </div>
+            
+            <div class="result-actions">
+                <button id="review-btn" class="btn btn-primary">
+                    <i data-lucide="list"></i> Review Answers
+                </button>
+                <button id="share-btn" class="btn btn-outline">
+                    <i data-lucide="share-2"></i> Share Result
+                </button>
+                <button id="restart-prompt-btn" class="btn btn-outline">
+                    <i data-lucide="rotate-ccw"></i> Restart
+                </button>
+            </div>
+        </div>
 
-function showRestartConfirm() {
-  restartModal.classList.add('active');
-}
+        <!-- Review Screen -->
+        <div id="review-screen" class="screen">
+            <div class="review-header">
+                <button id="back-to-result-btn" class="btn btn-outline" style="padding: 8px;">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                <h2 style="margin: 0;">Detailed Review</h2>
+            </div>
+            
+            <div id="review-list">
+                <!-- Review items injected via JS -->
+            </div>
+        </div>
 
-confirmRestart.addEventListener('click', () => {
-  restartModal.classList.remove('active');
-  restart();
-});
+    </div>
 
-cancelRestart.addEventListener('click', () => {
-  restartModal.classList.remove('active');
-});
+    <!-- Modals -->
+    
+    <!-- Skip Confirmation Modal -->
+    <div id="skip-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-icon">
+                <i data-lucide="help-circle" style="width: 32px; height: 32px;"></i>
+            </div>
+            <h2>Skip Question?</h2>
+            <p>Skip karne par ye galat (incorrect) mana jayega. Are you sure?</p>
+            <div class="modal-actions">
+                <button id="cancel-skip-btn" class="btn btn-outline">Cancel</button>
+                <button id="confirm-skip-btn" class="btn btn-primary" style="background: var(--warning); border:none; box-shadow:none;">Yes, Skip</button>
+            </div>
+        </div>
+    </div>
 
-function restart() {
-  idx = 0;
-  answers.fill(null);
-  userNameInput.value = '';
-  userName = '';
-  quizScreen.style.display = 'none';
-  progressContainer.style.display = 'none';
-  welcomeTxt.style.display = 'block';
-  nameLabel.style.display = 'block';
-  userNameInput.style.display = 'block';
-  startBtn.style.display = 'block';
-  startBtn.disabled = true;
-  
-  // Reset timer
-  clearInterval(timerInterval);
-  timerElement.textContent = '00:00';
-  startTime = null;
-}
+    <!-- Restart Confirmation Modal -->
+    <div id="restart-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-icon">
+                <i data-lucide="rotate-ccw" style="width: 32px; height: 32px;"></i>
+            </div>
+            <h2>Restart Quiz?</h2>
+            <p>Tumhari saari progress delete ho jayegi. Wapas shuru karein?</p>
+            <div class="modal-actions">
+                <button id="cancel-restart-btn" class="btn btn-outline">Cancel</button>
+                <button id="confirm-restart-btn" class="btn btn-primary" style="background: var(--error); border:none; box-shadow:none;">Restart</button>
+            </div>
+        </div>
+    </div>
 
-async function shareResult(percent, matches, answeredCount){
-  const text = `${userName} ka Aman Vishwakarma ke saath Best-Friend Match: ${percent}% (${matches} correct answers out of ${answeredCount} answered)!`;
-  if(navigator.share){
-    try{
-      await navigator.share({title:"Best-Friend Match Result", text});
-      return;
-    }catch(e){}
-  }
-  try{
-    await navigator.clipboard.writeText(text);
-    alert("Result clipboard me copy kar diya gaya hai!");
-  }catch(e){
-    prompt("Copy your result:", text);
-  }
-}
+    <script>
+        // Init Lucide Icons
+        lucide.createIcons();
 
-userNameInput.focus();
-</script>
+        // Data
+        const questions = [
+            { q: "Dost 30 min late ho gaya, tumhara reaction?", o: ["Chill hoon, wait karunga", "Phone pe rant shuru", "Chala jaunga, time waste nahi", "Memes bhej ke taunt dunga"] },
+            { q: "Group mein sabse pehle kaun reply karta hai?", o: ["Main, instant reply", "Thodi der baad, sooch ke", "Jab mood ho tab", "Bas emoji bhej deta hoon"] },
+            { q: "Friend ka secret accidentally kisi ko bata diya, ab?", o: ["Turant confess karunga", "Cover up story banaunga", "Pray karunga pata na chale", "Wo bhi mera secret jaanta hai, even"] },
+            { q: "Weekend plan cancel ho gaya, backup plan?", o: ["Netflix + snacks solo", "Doosre dost ko call", "Ghar ki safai mood", "Phone off karke so jaunga"] },
+            { q: "Dost ne naya haircut karaya, bura laga, kya bologe?", o: ["Seedha bol dunga bura hai", "Different hai, diplomatically", "Photo le ke group mein roast", "Kuch nahi bolunga, adjust ho jayega"] },
+            { q: "Late night cravings hit, kya karoge?", o: ["Maggi ghar pe bana lo", "Zomato se biryani order", "Momos ya rolls bahar se", "Bread butter se kaam chalao"] },
+            { q: "Exam ya deadline kal hai, aaj kya haal?", o: ["Poora din padhai ya kaam", "Last 2 ghante mein speedrun", "Dost se notes maang liye", "Chill hai, jo hoga dekha jayega"] },
+            { q: "Dost udaas hai, tumhara style kya hoga?", o: ["Chai le ke paas baith jaunga", "Motivational speech dunga", "Memes bhejke mood lighten", "Space de dunga, baad mein check"] },
+            { q: "Road trip mein gaadi mein tumhara role?", o: ["DJ, music control mera", "Navigator, Google Maps pakda", "Snack manager, khaana baanta", "Sleeper, backseat sone wala"] },
+            { q: "Group photo mein tumhari position?", o: ["Centre mein, main attraction", "Side mein chill", "Wo jo photo le raha hai", "Photo ke liye nahi, candid only"] },
+            { q: "Paisa udhar diya dost ko, yaad kaise dilaoge?", o: ["Seedha bol dunga de de", "Hints dunga indirectly", "Bhool jaunga, koi nahi", "Screenshot bhej dunga purane chat ka"] },
+            { q: "Dost ka birthday, gift style?", o: ["Personalized ya handmade", "Online order last minute", "Party throw karunga", "Wish + tight hug, bas"] },
+            { q: "Movie dekhne gaye, popcorn kaun khaata zyada?", o: ["Main, poora tub mera", "Share karta hoon equally", "Popcorn nahi, samosa ya nachos", "Khaane se zyada phone dekhta"] },
+            { q: "WhatsApp group mein tumhari role?", o: ["Admin, rules banata hoon", "Meme supplier", "Silent reader ya lurker", "Reply karta hoon bas important pe"] },
+            { q: "Morning alarm kaise set karta hai?", o: ["5 alarm, 5 min gap", "Ek alarm, ek chance", "Alarm nahi lagata, body clock", "Dost ko bolta hoon uthao"] },
+            { q: "Friend ne cringe reel banayi, reaction?", o: ["Support karunga publicly", "Privately bolunga mat kar", "Screenshot le ke roast", "Ignore karunga"] },
+            { q: "Baarish mein plan kya hoga?", o: ["Chai + pakode ghar pe", "Bheeg ke masti", "Blanket mein Netflix", "Chutti maaro office se"] },
+            { q: "Koi naya dost introduce kiya gaya, vibe?", o: ["Turant bond karunga", "Thoda time lagta hai mujhe", "Observe karta hoon pehle", "Purane dost hi best hain"] },
+            { q: "Dost ke saath argument ho gaya, fir?", o: ["Main pehle sorry bolunga", "Wait karunga wo bole", "Kuch din baat nahi karunga", "Aise hi normal ho jayega"] },
+            { q: "Free ka WiFi mila, sabse pehle?", o: ["Memes aur reels download", "Pending kaam karunga", "Dost ko hotspot dunga", "Speed test pehle"] },
+            { q: "Friendship ka sabse important rule?", o: ["Always honest rehna", "Time de, priority banana", "Roast karo par support bhi", "No judgement zone"] }
+        ];
+
+        const ownerKey = [0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 3, 1, 1, 0, 0, 0, 2, 3, 0, 2];
+        const letters = ['A', 'B', 'C', 'D'];
+
+        // State
+        let playerName = "";
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let startTime = null;
+        let timerInterval = null;
+
+        // DOM Elements
+        const screens = {
+            welcome: document.getElementById('welcome-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            result: document.getElementById('result-screen'),
+            review: document.getElementById('review-screen')
+        };
+        
+        const ui = {
+            playerNameInput: document.getElementById('player-name'),
+            startBtn: document.getElementById('start-btn'),
+            qCounter: document.getElementById('q-counter'),
+            timerDisplay: document.getElementById('timer-display'),
+            progressBar: document.getElementById('progress-bar'),
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            backBtn: document.getElementById('back-btn'),
+            skipBtn: document.getElementById('skip-btn'),
+            nextBtn: document.getElementById('next-btn'),
+            questionContainer: document.getElementById('question-container'),
+            
+            // Result screen
+            resPlayerName: document.getElementById('res-player-name'),
+            scorePercentage: document.getElementById('score-percentage'),
+            resultBadge: document.getElementById('result-badge'),
+            resultMessage: document.getElementById('result-message'),
+            statCorrect: document.getElementById('stat-correct'),
+            statWrong: document.getElementById('stat-wrong'),
+            statSkipped: document.getElementById('stat-skipped'),
+            scoreCircle: document.querySelector('.score-circle'),
+            
+            // Result actions
+            reviewBtn: document.getElementById('review-btn'),
+            shareBtn: document.getElementById('share-btn'),
+            restartPromptBtn: document.getElementById('restart-prompt-btn'),
+            backToResultBtn: document.getElementById('back-to-result-btn'),
+            reviewList: document.getElementById('review-list'),
+            
+            // Modals
+            skipModal: document.getElementById('skip-modal'),
+            cancelSkipBtn: document.getElementById('cancel-skip-btn'),
+            confirmSkipBtn: document.getElementById('confirm-skip-btn'),
+            
+            restartModal: document.getElementById('restart-modal'),
+            cancelRestartBtn: document.getElementById('cancel-restart-btn'),
+            confirmRestartBtn: document.getElementById('confirm-restart-btn')
+        };
+
+        // Functions
+        function switchScreen(screenName) {
+            Object.values(screens).forEach(screen => screen.classList.remove('active'));
+            screens[screenName].classList.add('active');
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                ui.timerDisplay.textContent = formatTime(elapsed);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        function loadQuestion(index) {
+            const qData = questions[index];
+            
+            // Reset animations
+            ui.questionContainer.classList.remove('fade-slide-anim');
+            void ui.questionContainer.offsetWidth; // Trigger reflow
+            ui.questionContainer.classList.add('fade-slide-anim');
+            
+            // Update Header
+            ui.qCounter.textContent = `${index + 1} / ${questions.length}`;
+            const progress = ((index) / questions.length) * 100;
+            ui.progressBar.style.width = `${progress}%`;
+            
+            // Update Question
+            ui.questionText.textContent = qData.q;
+            
+            // Build Options
+            ui.optionsContainer.innerHTML = '';
+            qData.o.forEach((optText, i) => {
+                const isSelected = userAnswers[index] === i;
+                const card = document.createElement('div');
+                card.className = `option-card ${isSelected ? 'selected' : ''}`;
+                card.onclick = () => selectOption(i);
+                
+                card.innerHTML = `
+                    <div class="option-letter">${letters[i]}</div>
+                    <div class="option-text">${optText}</div>
+                    ${isSelected ? '<i data-lucide="check" style="margin-left:auto; color:var(--primary-accent)"></i>' : ''}
+                `;
+                ui.optionsContainer.appendChild(card);
+            });
+            
+            lucide.createIcons();
+            
+            // Update Buttons
+            ui.backBtn.classList.toggle('hidden', index === 0);
+            
+            const hasAnswer = userAnswers[index] !== null;
+            ui.nextBtn.disabled = !hasAnswer;
+            
+            if (index === questions.length - 1) {
+                ui.nextBtn.innerHTML = `Finish <i data-lucide="check"></i>`;
+            } else {
+                ui.nextBtn.innerHTML = `Next <i data-lucide="arrow-right"></i>`;
+            }
+            lucide.createIcons();
+        }
+
+        function selectOption(optIndex) {
+            userAnswers[currentQuestionIndex] = optIndex;
+            loadQuestion(currentQuestionIndex); // re-render to show selection
+        }
+
+        function calculateScore() {
+            let correct = 0;
+            let wrong = 0;
+            let skipped = 0;
+            
+            userAnswers.forEach((ans, i) => {
+                if (ans === -1) skipped++;
+                else if (ans === ownerKey[i]) correct++;
+                else wrong++;
+            });
+            
+            const percentage = Math.round((correct / questions.length) * 100);
+            return { correct, wrong, skipped, percentage };
+        }
+
+        function showResult() {
+            stopTimer();
+            switchScreen('result');
+            
+            ui.resPlayerName.textContent = playerName;
+            const stats = calculateScore();
+            
+            // Populate stats
+            ui.statCorrect.textContent = stats.correct;
+            ui.statWrong.textContent = stats.wrong;
+            ui.statSkipped.textContent = stats.skipped;
+            
+            // Progress circle color
+            ui.scoreCircle.style.background = `conic-gradient(var(--success) ${stats.percentage}%, rgba(255,255,255,0.05) 0%)`;
+            
+            // Animate Counter
+            let currentNum = 0;
+            const duration = 1500;
+            const interval = 20;
+            const step = stats.percentage / (duration / interval);
+            
+            const counter = setInterval(() => {
+                currentNum += step;
+                if (currentNum >= stats.percentage) {
+                    currentNum = stats.percentage;
+                    clearInterval(counter);
+                }
+                ui.scorePercentage.textContent = Math.round(currentNum);
+            }, interval);
+            
+            // Badges & Messages based on score
+            let badgeText, msgText, badgeColor;
+            if (stats.percentage >= 80) {
+                badgeText = "Perfect Sync!";
+                msgText = "Tum toh ekdum judwaa nikle! Same pinch bhai!";
+                badgeColor = "var(--success)";
+                fireConfetti();
+            } else if (stats.percentage >= 50) {
+                badgeText = "Strong Match!";
+                msgText = "Kaafi milte julte khayal hain. Solid friendship!";
+                badgeColor = "var(--secondary-accent)";
+                fireConfetti();
+            } else if (stats.percentage >= 30) {
+                badgeText = "Good Vibes";
+                msgText = "Alag ho thode, par dosti barkarar hai!";
+                badgeColor = "var(--warning)";
+            } else {
+                badgeText = "Unique Mix";
+                msgText = "Poles apart! Ek North pole toh doosra South!";
+                badgeColor = "var(--primary-accent)";
+            }
+            
+            ui.resultBadge.textContent = badgeText;
+            ui.resultBadge.style.color = badgeColor;
+            ui.resultBadge.style.background = `rgba(${badgeColor === 'var(--success)' ? '52,211,153' : (badgeColor === 'var(--warning)' ? '251,191,36' : '167,139,250')}, 0.2)`;
+            ui.resultMessage.textContent = msgText;
+            
+            buildReviewList();
+        }
+
+        function buildReviewList() {
+            ui.reviewList.innerHTML = '';
+            
+            questions.forEach((q, i) => {
+                const uAns = userAnswers[i];
+                const oAns = ownerKey[i];
+                
+                let statusClass = 'skipped';
+                let icon = 'skip-forward';
+                let iconColor = 'var(--warning)';
+                
+                if (uAns !== -1) {
+                    if (uAns === oAns) {
+                        statusClass = 'correct';
+                        icon = 'check';
+                        iconColor = 'var(--success)';
+                    } else {
+                        statusClass = 'incorrect';
+                        icon = 'x';
+                        iconColor = 'var(--error)';
+                    }
+                }
+                
+                const item = document.createElement('div');
+                item.className = `review-item ${statusClass}`;
+                
+                const uText = uAns === -1 ? 'Skipped' : q.o[uAns];
+                const oText = q.o[oAns];
+                
+                item.innerHTML = `
+                    <div class="review-q">
+                        <div class="review-q-num">${i + 1}</div>
+                        <div>${q.q}</div>
+                        <i data-lucide="${icon}" style="margin-left:auto; color:${iconColor}; flex-shrink:0;"></i>
+                    </div>
+                    <div class="review-ans">
+                        <div class="ans-row">
+                            <span class="ans-label">Your Answer:</span>
+                            <span style="color: ${statusClass === 'correct' ? 'var(--success)' : (statusClass === 'incorrect' ? 'var(--error)' : 'var(--warning)')}; font-weight:500;">
+                                ${uText}
+                            </span>
+                        </div>
+                        <div class="ans-row">
+                            <span class="ans-label">Aman's Answer:</span>
+                            <span style="color: var(--text-primary); font-weight:500;">
+                                ${oText}
+                            </span>
+                        </div>
+                    </div>
+                `;
+                
+                ui.reviewList.appendChild(item);
+            });
+            
+            lucide.createIcons();
+        }
+
+        // Confetti System
+        function fireConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const particles = [];
+            const colors = ['#a78bfa', '#38bdf8', '#34d399', '#f87171', '#fbbf24', '#ffffff'];
+            
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 5 - 2.5
+                });
+            }
+            
+            let frameId;
+            let startTime = Date.now();
+            
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                let active = false;
+                
+                particles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotationSpeed;
+                    
+                    if (p.y < canvas.height) active = true;
+                    
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                    ctx.restore();
+                });
+                
+                if (active && Date.now() - startTime < 4000) {
+                    frameId = requestAnimationFrame(render);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    cancelAnimationFrame(frameId);
+                }
+            }
+            
+            render();
+        }
+
+        // Event Listeners (Setup ONCE)
+        ui.startBtn.addEventListener('click', () => {
+            const name = ui.playerNameInput.value.trim();
+            if (name) {
+                playerName = name;
+                userAnswers = new Array(questions.length).fill(null);
+                currentQuestionIndex = 0;
+                startTimer();
+                switchScreen('quiz');
+                loadQuestion(0);
+            } else {
+                ui.playerNameInput.focus();
+                // simple shake effect
+                ui.playerNameInput.style.transform = 'translateX(-5px)';
+                setTimeout(() => ui.playerNameInput.style.transform = 'translateX(5px)', 50);
+                setTimeout(() => ui.playerNameInput.style.transform = 'translateX(0)', 100);
+            }
+        });
+
+        // Allow Enter key to start
+        ui.playerNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') ui.startBtn.click();
+        });
+
+        ui.nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            } else {
+                showResult();
+            }
+        });
+
+        ui.backBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion(currentQuestionIndex);
+            }
+        });
+
+        // Skip Modal Logic
+        ui.skipBtn.addEventListener('click', () => {
+            ui.skipModal.classList.add('active');
+        });
+        
+        ui.cancelSkipBtn.addEventListener('click', () => {
+            ui.skipModal.classList.remove('active');
+        });
+        
+        ui.confirmSkipBtn.addEventListener('click', () => {
+            userAnswers[currentQuestionIndex] = -1; // -1 means skipped
+            ui.skipModal.classList.remove('active');
+            
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            } else {
+                showResult();
+            }
+        });
+
+        // Result Actions
+        ui.reviewBtn.addEventListener('click', () => {
+            switchScreen('review');
+        });
+        
+        ui.backToResultBtn.addEventListener('click', () => {
+            switchScreen('result');
+        });
+
+        ui.shareBtn.addEventListener('click', () => {
+            const stats = calculateScore();
+            const text = `I just took Aman Vishwakarma's Best Friend Match Quiz and scored ${stats.percentage}%! Pata karo tumhari dosti kitni match karti hai!`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Best Friend Match Quiz',
+                    text: text,
+                    url: window.location.href
+                }).catch(console.error);
+            } else {
+                navigator.clipboard.writeText(text).then(() => {
+                    const originalHTML = ui.shareBtn.innerHTML;
+                    ui.shareBtn.innerHTML = `<i data-lucide="check"></i> Copied!`;
+                    lucide.createIcons();
+                    setTimeout(() => {
+                        ui.shareBtn.innerHTML = originalHTML;
+                        lucide.createIcons();
+                    }, 2000);
+                });
+            }
+        });
+
+        // Restart Modal Logic
+        ui.restartPromptBtn.addEventListener('click', () => {
+            ui.restartModal.classList.add('active');
+        });
+        
+        ui.cancelRestartBtn.addEventListener('click', () => {
+            ui.restartModal.classList.remove('active');
+        });
+        
+        ui.confirmRestartBtn.addEventListener('click', () => {
+            ui.restartModal.classList.remove('active');
+            ui.playerNameInput.value = '';
+            stopTimer();
+            ui.timerDisplay.textContent = "00:00";
+            switchScreen('welcome');
+        });
+
+        // Resize handler for confetti
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+    </script>
 </body>
 </html>
