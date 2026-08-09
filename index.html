@@ -657,6 +657,111 @@
             100% { left: 200%; }
         }
 
+        @keyframes iconFloat {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-80px) rotate(360deg); }
+        }
+
+        /* Icon Rain */
+        .icon-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+
+        .icon-rain.active {
+            opacity: 1;
+        }
+
+        .floating-icon {
+            position: absolute;
+            color: var(--primary-accent);
+            will-change: transform;
+        }
+
+        /* Name Watermark */
+        .name-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-8deg);
+            font-size: 130px;
+            font-weight: 900;
+            color: var(--text-primary);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+            user-select: none;
+            letter-spacing: 10px;
+            text-transform: uppercase;
+            transition: opacity 1.5s ease;
+            white-space: nowrap;
+        }
+
+        .name-watermark.active {
+            opacity: 0.03;
+        }
+
+        /* Greeting Splash */
+        .greeting-splash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            background: rgba(15, 10, 30, 0.97);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .greeting-splash.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .greeting-text {
+            font-size: 44px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transform: scale(0.7) translateY(10px);
+            opacity: 0;
+            transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .greeting-splash.active .greeting-text {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        .greeting-sub {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-top: 14px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease 0.3s;
+        }
+
+        .greeting-splash.active .greeting-sub {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
         /* Utility */
         .hidden { display: none !important; }
         .text-success { color: var(--success); }
@@ -974,6 +1079,19 @@
             .btn:hover {
                 transform: none;
             }
+
+            .greeting-text {
+                font-size: 32px;
+            }
+
+            .greeting-sub {
+                font-size: 13px;
+            }
+
+            .name-watermark {
+                font-size: 80px;
+                letter-spacing: 6px;
+            }
         }
 
         /* Small height devices */
@@ -1034,6 +1152,18 @@
     
     <!-- Confetti Canvas -->
     <canvas id="confetti-canvas"></canvas>
+
+    <!-- Icon Rain -->
+    <div class="icon-rain" id="icon-rain"></div>
+
+    <!-- Name Watermark -->
+    <div class="name-watermark" id="name-watermark"></div>
+
+    <!-- Greeting Splash -->
+    <div class="greeting-splash" id="greeting-splash">
+        <div class="greeting-text" id="greeting-text"></div>
+        <div class="greeting-sub">Let's find out your match!</div>
+    </div>
 
     <div class="app-container">
         
@@ -1215,6 +1345,31 @@
         const ownerKey = [0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 3, 1, 1, 0, 0, 0, 2, 3, 0, 2];
         const letters = ['A', 'B', 'C', 'D'];
 
+        // Common Indian girl names for greeting suffix
+        const girlNames = new Set([
+            'khushi', 'kushi', 'urmila', 'priya', 'neha', 'pooja', 'puja', 'anjali',
+            'shreya', 'shriya', 'divya', 'kavya', 'ananya', 'isha', 'aisha', 'nisha',
+            'riya', 'diya', 'sia', 'siya', 'tanya', 'tanvi', 'sakshi', 'simran',
+            'karishma', 'kriti', 'kritika', 'muskan', 'nikita', 'pallavi',
+            'preeti', 'priti', 'richa', 'ritu', 'ruchi', 'saanvi', 'sanvi',
+            'shikha', 'shivani', 'sneha', 'sonal', 'sonali', 'srishti',
+            'swati', 'tanisha', 'trisha', 'vaishali', 'varsha',
+            'vidya', 'zoya', 'aarti', 'arti', 'aditi', 'akshita',
+            'amrita', 'ankita', 'aparna', 'archana', 'avni',
+            'deepika', 'disha', 'garima', 'gauri',
+            'jyoti', 'kajal', 'komal', 'mansi', 'manisha', 'megha',
+            'nandini', 'nidhi', 'nitya', 'pragya', 'radha',
+            'reema', 'rima', 'sanjana', 'shalini', 'smita',
+            'sushmita', 'sweta', 'shweta', 'vani', 'rani',
+            'meena', 'sunita', 'seema', 'sima', 'rekha', 'lata',
+            'kanchan', 'jaya', 'hema', 'chetna', 'bhavna',
+            'madhu', 'mamta', 'mona', 'padma', 'poonam', 'saroj',
+            'shanti', 'usha', 'veena', 'vina', 'roma', 'sudha',
+            'kirti', 'aanchal', 'ishita', 'mahima', 'payal', 'rashmi'
+        ]);
+
+        const rainIcons = ['heart', 'star', 'sparkles', 'coffee', 'music', 'smile', 'sun', 'cloud', 'zap', 'flower-2', 'moon', 'thumbs-up'];
+
         // State
         let playerName = "";
         let currentQuestionIndex = 0;
@@ -1387,6 +1542,8 @@
 
         function showResult() {
             stopTimer();
+            stopIconRain();
+            hideNameWatermark();
             switchScreen('result');
             
             ui.resPlayerName.textContent = playerName;
@@ -1559,6 +1716,66 @@
             render();
         }
 
+        // Greeting, Icon Rain, Watermark functions
+        function getFirstName(fullName) {
+            return fullName.split(/\s+/)[0];
+        }
+
+        function showGreeting(fullName, callback) {
+            const firstName = getFirstName(fullName);
+            const suffix = girlNames.has(firstName.toLowerCase()) ? ' ji' : '';
+            const greetText = document.getElementById('greeting-text');
+            const greetSplash = document.getElementById('greeting-splash');
+
+            greetText.textContent = 'Hi, ' + firstName + suffix + '!';
+            greetSplash.classList.add('active');
+
+            setTimeout(function() {
+                greetSplash.classList.remove('active');
+                setTimeout(function() {
+                    if (callback) callback();
+                }, 500);
+            }, 2000);
+        }
+
+        function startIconRain() {
+            const container = document.getElementById('icon-rain');
+            container.innerHTML = '';
+
+            for (let i = 0; i < 14; i++) {
+                const icon = document.createElement('i');
+                const iconName = rainIcons[Math.floor(Math.random() * rainIcons.length)];
+                icon.setAttribute('data-lucide', iconName);
+                icon.className = 'floating-icon';
+
+                const size = 16 + Math.random() * 20;
+                const left = Math.random() * 100;
+                const duration = 18 + Math.random() * 22;
+                const delay = Math.random() * duration;
+                const opacity = 0.03 + Math.random() * 0.04;
+
+                icon.style.cssText = 'left:' + left + '%;width:' + size + 'px;height:' + size + 'px;opacity:' + opacity + ';animation:iconFloat ' + duration + 's linear ' + delay + 's infinite;';
+                container.appendChild(icon);
+            }
+
+            lucide.createIcons();
+            container.classList.add('active');
+        }
+
+        function stopIconRain() {
+            document.getElementById('icon-rain').classList.remove('active');
+        }
+
+        function showNameWatermark(firstName) {
+            const wm = document.getElementById('name-watermark');
+            wm.textContent = firstName;
+            wm.classList.add('active');
+        }
+
+        function hideNameWatermark() {
+            document.getElementById('name-watermark').classList.remove('active');
+        }
+
         // Event Listeners (Setup ONCE)
         ui.startBtn.addEventListener('click', () => {
             const name = ui.playerNameInput.value.trim();
@@ -1566,12 +1783,17 @@
                 playerName = name;
                 userAnswers = new Array(questions.length).fill(null);
                 currentQuestionIndex = 0;
-                startTimer();
-                switchScreen('quiz');
-                loadQuestion(0);
+
+                // Show greeting splash first, then start quiz
+                showGreeting(name, () => {
+                    switchScreen('quiz');
+                    loadQuestion(0);
+                    startTimer();
+                    startIconRain();
+                    showNameWatermark(getFirstName(name));
+                });
             } else {
                 ui.playerNameInput.focus();
-                // simple shake effect
                 ui.playerNameInput.style.transform = 'translateX(-5px)';
                 setTimeout(() => ui.playerNameInput.style.transform = 'translateX(5px)', 50);
                 setTimeout(() => ui.playerNameInput.style.transform = 'translateX(0)', 100);
@@ -1665,6 +1887,8 @@
             ui.restartModal.classList.remove('active');
             ui.playerNameInput.value = '';
             stopTimer();
+            stopIconRain();
+            hideNameWatermark();
             ui.timerDisplay.textContent = "00:00";
             switchScreen('welcome');
         });
