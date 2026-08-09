@@ -45,11 +45,18 @@
 
         html, body {
             width: 100%;
-            min-height: 100vh;
-            min-height: 100dvh;
+            height: 100%;
+            height: 100dvh;
             margin: 0;
             padding: 0;
-            overflow-x: hidden;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            touch-action: manipulation;
+            overscroll-behavior: none;
         }
 
         body {
@@ -60,7 +67,6 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            position: relative;
         }
 
         /* Background Particles */
@@ -127,30 +133,36 @@
         .app-container {
             width: 100%;
             max-width: 700px;
-            min-height: 500px;
+            height: 100%;
+            max-height: 100dvh;
             background: var(--card-bg);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--card-border);
             border-radius: 24px;
-            padding: 40px;
+            padding: 32px 24px;
             z-index: 10;
             position: relative;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
         }
 
         .screen {
             display: none;
             width: 100%;
+            height: 100%;
             flex: 1;
             flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
         }
 
         .screen.active {
             display: flex;
-            animation: fadeIn 0.4s ease-out forwards;
+            animation: fadeIn 0.3s ease-out forwards;
         }
 
         /* Components */
@@ -318,10 +330,15 @@
         }
 
         .question-text {
-            font-size: 22px;
+            font-size: 20px;
             font-weight: 700;
-            margin-bottom: 32px;
-            line-height: 1.4;
+            margin-bottom: 24px;
+            line-height: 1.35;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
         }
 
         .options-grid {
@@ -406,32 +423,35 @@
         #result-screen {
             text-align: center;
             align-items: center;
+            justify-content: space-between;
+            height: 100%;
         }
 
         .score-circle {
-            width: 180px;
-            height: 180px;
+            width: 140px;
+            height: 140px;
             border-radius: 50%;
             background: conic-gradient(var(--primary-accent) 0%, var(--secondary-accent) 0%, rgba(255,255,255,0.05) 0%);
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 32px auto;
+            margin: 16px auto;
             position: relative;
+            flex-shrink: 0;
         }
 
         .score-circle::before {
             content: "";
             position: absolute;
-            width: 150px;
-            height: 150px;
+            width: 112px;
+            height: 112px;
             background: var(--bg-color-2);
             border-radius: 50%;
         }
 
         .score-value {
             position: relative;
-            font-size: 48px;
+            font-size: 38px;
             font-weight: 900;
             background: linear-gradient(to right, var(--primary-accent), var(--secondary-accent));
             -webkit-background-clip: text;
@@ -440,11 +460,11 @@
 
         .result-badge {
             display: inline-block;
-            padding: 8px 24px;
+            padding: 6px 20px;
             border-radius: 24px;
             font-weight: 700;
-            font-size: 18px;
-            margin-bottom: 16px;
+            font-size: 16px;
+            margin-bottom: 12px;
             background: rgba(255, 255, 255, 0.1);
             position: relative;
             overflow: hidden;
@@ -465,8 +485,8 @@
         .score-details {
             background: rgba(0, 0, 0, 0.2);
             border-radius: 16px;
-            padding: 24px;
-            margin: 24px 0;
+            padding: 16px;
+            margin: 16px 0;
             width: 100%;
             display: flex;
             justify-content: space-around;
@@ -498,16 +518,24 @@
 
         /* Review Screen */
         #review-screen {
-            overflow-y: auto;
-            max-height: 80vh;
-            padding-right: 8px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            justify-content: flex-start;
         }
-        
-        #review-screen::-webkit-scrollbar {
+
+        #review-list {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        #review-list::-webkit-scrollbar {
             width: 6px;
         }
-        
-        #review-screen::-webkit-scrollbar-thumb {
+
+        #review-list::-webkit-scrollbar-thumb {
             background: rgba(255, 255, 255, 0.2);
             border-radius: 10px;
         }
@@ -655,8 +683,8 @@
         }
 
         @keyframes fadeSlideIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
         
         .fade-slide-anim {
@@ -682,38 +710,125 @@
         /* Responsive */
         @media (max-width: 600px) {
             .app-container {
-                padding: 24px 16px;
+                padding: 16px;
                 border-radius: 0;
-                min-height: 100vh;
-                min-height: 100dvh;
+                width: 100%;
+                height: 100%;
+                height: 100dvh;
+                max-height: 100dvh;
                 border: none;
                 box-shadow: none;
+                justify-content: space-between;
+                overflow: hidden;
+            }
+
+            #welcome-screen {
+                justify-content: flex-start;
+                padding-top: 24px;
+            }
+
+            #quiz-screen {
+                justify-content: space-between;
+                height: 100%;
+            }
+
+            .question-text {
+                font-size: 16px;
+                min-height: 52px;
+                margin-bottom: 12px;
+                line-height: 1.3;
             }
 
             .options-grid {
                 grid-template-columns: 1fr;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+
+            .option-card {
+                padding: 12px 14px;
+                border-radius: 12px;
                 gap: 12px;
             }
 
-            h1 { font-size: 26px; }
-            h2 { font-size: 20px; }
-            
+            .option-letter {
+                width: 28px;
+                height: 28px;
+                font-size: 13px;
+            }
+
+            .option-text {
+                font-size: 14px;
+                line-height: 1.25;
+            }
+
             .quiz-actions {
-                flex-direction: column-reverse;
-                gap: 12px;
+                gap: 8px;
+                margin-top: auto;
             }
-            
+
             .quiz-actions button {
-                width: 100%;
+                padding: 10px 16px;
+                font-size: 14px;
             }
-            
+
+            #result-screen {
+                justify-content: space-between;
+                height: 100%;
+                padding: 8px 0;
+            }
+
+            .score-circle {
+                width: 110px;
+                height: 110px;
+                margin: 8px auto;
+            }
+
+            .score-circle::before {
+                width: 88px;
+                height: 88px;
+            }
+
+            .score-value {
+                font-size: 30px;
+            }
+
+            .result-badge {
+                font-size: 13px;
+                padding: 4px 14px;
+                margin-bottom: 4px;
+            }
+
+            .result-message {
+                font-size: 14px;
+                margin-bottom: 8px;
+            }
+
+            .score-details {
+                padding: 10px;
+                margin: 8px 0;
+            }
+
+            .detail-value {
+                font-size: 18px;
+            }
+
+            .detail-label {
+                font-size: 11px;
+            }
+
             .result-actions {
-                flex-direction: column;
-                gap: 12px;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-top: auto;
             }
-            
+
             .result-actions button {
-                width: 100%;
+                flex: 1;
+                min-width: calc(50% - 4px);
+                padding: 10px 6px;
+                font-size: 12px;
             }
         }
     </style>
