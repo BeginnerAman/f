@@ -1228,7 +1228,7 @@
         <!-- Result Screen -->
         <div id="result-screen" class="screen">
             <h2>Quiz Complete, <span id="res-player-name">Player</span>!</h2>
-            <p>Dekhte hain tumhara match kaisa raha...</p>
+            <p id="res-subtitle">Dekhte hain tumhara match kaisa raha...</p>
             
             <div class="score-circle">
                 <div class="score-value"><span id="score-percentage">0</span>%</div>
@@ -1305,7 +1305,7 @@
                 <i data-lucide="rotate-ccw" style="width: 32px; height: 32px;"></i>
             </div>
             <h2>Restart Quiz?</h2>
-            <p>Tumhari saari progress delete ho jayegi. Wapas shuru karein?</p>
+            <p id="restart-modal-text">Tumhari saari progress delete ho jayegi. Wapas shuru karein?</p>
             <div class="modal-actions">
                 <button id="cancel-restart-btn" class="btn btn-outline">Cancel</button>
                 <button id="confirm-restart-btn" class="btn btn-primary" style="background: var(--error); border:none; box-shadow:none;">Restart</button>
@@ -1443,7 +1443,7 @@
             ui.progressBar.style.width = `${progress}%`;
             
             // Update Question
-            ui.questionText.textContent = qData.q;
+            ui.questionText.textContent = respectText(qData.q);
             
             // Build Options
             ui.optionsContainer.innerHTML = '';
@@ -1579,7 +1579,8 @@
             ui.resultBadge.textContent = badgeText;
             ui.resultBadge.style.color = badgeColor;
             ui.resultBadge.style.background = `rgba(${badgeColor === 'var(--success)' ? '52,211,153' : (badgeColor === 'var(--warning)' ? '251,191,36' : '167,139,250')}, 0.2)`;
-            ui.resultMessage.textContent = msgText;
+            ui.resultMessage.textContent = respectText(msgText);
+            document.getElementById('res-subtitle').textContent = respectText("Dekhte hain tumhara match kaisa raha...");
             
             buildReviewList();
         }
@@ -1616,7 +1617,7 @@
                 item.innerHTML = `
                     <div class="review-q">
                         <div class="review-q-num">${i + 1}</div>
-                        <div>${q.q}</div>
+                        <div>${respectText(q.q)}</div>
                         <i data-lucide="${icon}" style="margin-left:auto; color:${iconColor}; flex-shrink:0;"></i>
                     </div>
                     <div class="review-ans">
@@ -1701,6 +1702,32 @@
         // Greeting, Icon Rain, Watermark functions
         function getFirstName(fullName) {
             return fullName.split(/\s+/)[0];
+        }
+
+        function respectText(text) {
+            const firstName = getFirstName(playerName);
+            if (!jiNames.has(firstName.toLowerCase())) {
+                return text;
+            }
+            
+            const replacements = {
+                'tumhara': 'aapka',
+                'tumhari': 'aapki',
+                'tumhare': 'aapke',
+                'tumhe': 'aapko',
+                'tumeh': 'aapko',
+                'tum': 'aap',
+                'Tumhara': 'Aapka',
+                'Tumhari': 'Aapki',
+                'Tumhare': 'Aapke',
+                'Tumhe': 'Aapko',
+                'Tumeh': 'Aapko',
+                'Tum': 'Aap'
+            };
+            
+            return text.replace(/\b(tumhara|tumhari|tumhare|tumhe|tumeh|tum)\b/gi, (match) => {
+                return replacements[match] || replacements[match.toLowerCase()] || match;
+            });
         }
 
         function showGreeting(fullName, callback) {
@@ -1835,7 +1862,8 @@
 
         ui.shareBtn.addEventListener('click', () => {
             const stats = calculateScore();
-            const text = `I just took Aman Vishwakarma's Best Friend Match Quiz and scored ${stats.percentage}%! Pata karo tumhari dosti kitni match karti hai!`;
+            const baseText = `I just took Aman Vishwakarma's Best Friend Match Quiz and scored ${stats.percentage}%! Pata karo tumhari dosti kitni match karti hai!`;
+            const text = respectText(baseText);
             
             if (navigator.share) {
                 navigator.share({
@@ -1858,6 +1886,7 @@
 
         // Restart Modal Logic
         ui.restartPromptBtn.addEventListener('click', () => {
+            document.getElementById('restart-modal-text').textContent = respectText("Tumhari saari progress delete ho jayegi. Wapas shuru karein?");
             ui.restartModal.classList.add('active');
         });
         
@@ -1872,6 +1901,8 @@
             stopIconRain();
             hideNameWatermark();
             ui.timerDisplay.textContent = "00:00";
+            document.getElementById('res-subtitle').textContent = "Dekhte hain tumhara match kaisa raha...";
+            document.getElementById('restart-modal-text').textContent = "Tumhari saari progress delete ho jayegi. Wapas shuru karein?";
             switchScreen('welcome');
         });
 
