@@ -716,7 +716,7 @@
             
             <div class="input-group">
                 <input type="text" id="player-name" required autocomplete="off">
-                <label for="player-name">Tumhara Naam Kya Hai?</label>
+                <label for="player-name">Aapka Naam</label>
             </div>
             
             <button id="start-btn" class="btn btn-primary">
@@ -1013,7 +1013,30 @@
 
         function selectOption(optIndex) {
             userAnswers[currentQuestionIndex] = optIndex;
-            loadQuestion(currentQuestionIndex); // re-render to show selection
+
+            // Update visual state without rebuilding DOM
+            const cards = ui.optionsContainer.querySelectorAll('.option-card');
+            cards.forEach((card, i) => {
+                if (i === optIndex) {
+                    card.classList.add('selected');
+                    // Add checkmark if not present
+                    if (!card.querySelector('[data-lucide="check"]')) {
+                        const checkIcon = document.createElement('i');
+                        checkIcon.setAttribute('data-lucide', 'check');
+                        checkIcon.style.marginLeft = 'auto';
+                        checkIcon.style.color = 'var(--primary-accent)';
+                        card.appendChild(checkIcon);
+                    }
+                } else {
+                    card.classList.remove('selected');
+                    const existing = card.querySelector('[data-lucide="check"]');
+                    if (existing) existing.remove();
+                }
+            });
+            lucide.createIcons();
+
+            // Enable next button
+            ui.nextBtn.disabled = false;
         }
 
         function calculateScore() {
