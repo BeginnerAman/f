@@ -1526,7 +1526,9 @@
             hideNameWatermark();
             switchScreen('result');
             
-            ui.resPlayerName.textContent = playerName;
+            const firstName = getFirstName(playerName);
+            const suffix = jiNames.has(firstName.toLowerCase()) ? ' Ji' : '';
+            ui.resPlayerName.textContent = firstName + suffix;
             const stats = calculateScore();
             
             // Populate stats
