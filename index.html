@@ -714,6 +714,24 @@
                 font-size: 15px;
             }
 
+            /* When keyboard is open on mobile */
+            #welcome-screen:focus-within .welcome-icon {
+                display: none;
+            }
+
+            #welcome-screen:focus-within h1 {
+                font-size: 20px;
+                margin-bottom: 6px;
+            }
+
+            #welcome-screen:focus-within > p {
+                font-size: 12px;
+            }
+
+            #welcome-screen:focus-within .input-group {
+                margin: 12px 0;
+            }
+
             /* Quiz Screen Mobile - fit in viewport */
             #quiz-screen {
                 justify-content: center;
@@ -1021,7 +1039,7 @@
         
         <!-- Welcome Screen -->
         <div id="welcome-screen" class="screen active">
-            <div style="margin-bottom: 24px;">
+            <div class="welcome-icon" style="margin-bottom: 24px;">
                 <i data-lucide="sparkles" style="width: 48px; height: 48px; color: var(--primary-accent);"></i>
             </div>
             <h1>Best Friend Match Quiz</h1>
