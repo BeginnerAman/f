@@ -1345,28 +1345,8 @@
         const ownerKey = [0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 3, 1, 1, 0, 0, 0, 2, 3, 0, 2];
         const letters = ['A', 'B', 'C', 'D'];
 
-        // Common Indian girl names for greeting suffix
-        const girlNames = new Set([
-            'khushi', 'kushi', 'urmila', 'priya', 'neha', 'pooja', 'puja', 'anjali',
-            'shreya', 'shriya', 'divya', 'kavya', 'ananya', 'isha', 'aisha', 'nisha',
-            'riya', 'diya', 'sia', 'siya', 'tanya', 'tanvi', 'sakshi', 'simran',
-            'karishma', 'kriti', 'kritika', 'muskan', 'nikita', 'pallavi',
-            'preeti', 'priti', 'richa', 'ritu', 'ruchi', 'saanvi', 'sanvi',
-            'shikha', 'shivani', 'sneha', 'sonal', 'sonali', 'srishti',
-            'swati', 'tanisha', 'trisha', 'vaishali', 'varsha',
-            'vidya', 'zoya', 'aarti', 'arti', 'aditi', 'akshita',
-            'amrita', 'ankita', 'aparna', 'archana', 'avni',
-            'deepika', 'disha', 'garima', 'gauri',
-            'jyoti', 'kajal', 'komal', 'mansi', 'manisha', 'megha',
-            'nandini', 'nidhi', 'nitya', 'pragya', 'radha',
-            'reema', 'rima', 'sanjana', 'shalini', 'smita',
-            'sushmita', 'sweta', 'shweta', 'vani', 'rani',
-            'meena', 'sunita', 'seema', 'sima', 'rekha', 'lata',
-            'kanchan', 'jaya', 'hema', 'chetna', 'bhavna',
-            'madhu', 'mamta', 'mona', 'padma', 'poonam', 'saroj',
-            'shanti', 'usha', 'veena', 'vina', 'roma', 'sudha',
-            'kirti', 'aanchal', 'ishita', 'mahima', 'payal', 'rashmi'
-        ]);
+        // Names that get 'Ji' suffix in greeting
+        const jiNames = new Set(['khushi', 'kushi', 'khusi', 'urmila']);
 
         const rainIcons = ['heart', 'star', 'sparkles', 'coffee', 'music', 'smile', 'sun', 'cloud', 'zap', 'flower-2', 'moon', 'thumbs-up'];
 
@@ -1723,7 +1703,7 @@
 
         function showGreeting(fullName, callback) {
             const firstName = getFirstName(fullName);
-            const suffix = girlNames.has(firstName.toLowerCase()) ? ' ji' : '';
+            const suffix = jiNames.has(firstName.toLowerCase()) ? ' Ji' : '';
             const greetText = document.getElementById('greeting-text');
             const greetSplash = document.getElementById('greeting-splash');
 
